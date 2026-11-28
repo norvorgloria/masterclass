@@ -181,23 +181,43 @@
     if (!window.PaystackPop) { err.textContent = "Payment could not load. Check your connection and try again."; loadPaystack(); return; }
     if (/REPLACE/.test(C.paystackPublicKey)) { err.textContent = "Payments are not connected yet. Add your Paystack public key in config.js."; return; }
     var parts = name.split(/\s+/), ref = "LVA" + Date.now() + Math.floor(Math.random() * 1000);
-    var h = PaystackPop.setup({
-      key: C.paystackPublicKey, email: email, amount: Math.round(sel.chargeAmt * 100), currency: sel.chargeCur, ref: ref,
-      firstname: parts[0], lastname: parts.slice(1).join(" "), phone: phone,
-      metadata: { custom_fields: [
-        { display_name: "Ticket", variable_name: "ticket", value: T[sel.key].name },
-        { display_name: "Price phase", variable_name: "phase", value: sel.phase },
-        { display_name: "WhatsApp", variable_name: "whatsapp", value: phone },
-        { display_name: "Full name", variable_name: "full_name", value: name }
-      ] },
-      callback: function (r) {
-        notify("New masterclass payment: " + T[sel.key].name, { Name: name, Email: email, WhatsApp: phone, Ticket: T[sel.key].name, "Price phase": sel.phase, Amount: fmt(sel.chargeAmt, sel.chargeCur), Reference: r.reference || ref });
-        success(r.reference || ref); render();
-      },
-      onClose: function () { /* closed without paying */ }
+    var codeRaw = (f.code && f.code.value || "").trim();
+    $("#payBtn").disabled = true;
+    findDiscount(codeRaw).then(function (d) {
+      $("#payBtn").disabled = false;
+      if (codeRaw && !d) { err.textContent = "That discount code is not valid."; return; }
+      var amt = d ? Math.round(sel.chargeAmt * (100 - d.percent)) / 100 : sel.chargeAmt;
+      var h = PaystackPop.setup({
+        key: C.paystackPublicKey, email: email, amount: Math.round(amt * 100), currency: sel.chargeCur, ref: ref,
+        firstname: parts[0], lastname: parts.slice(1).join(" "), phone: phone,
+        metadata: { custom_fields: [
+          { display_name: "Ticket", variable_name: "ticket", value: T[sel.key].name },
+          { display_name: "Price phase", variable_name: "phase", value: sel.phase },
+          { display_name: "WhatsApp", variable_name: "whatsapp", value: phone },
+          { display_name: "Full name", variable_name: "full_name", value: name },
+          { display_name: "Discount", variable_name: "discount", value: d ? d.percent + "% code" : "none" }
+        ] },
+        callback: function (r) {
+          notify("New masterclass payment: " + T[sel.key].name, { Name: name, Email: email, WhatsApp: phone, Ticket: T[sel.key].name, "Price phase": sel.phase, Amount: fmt(amt, sel.chargeCur), Reference: r.reference || ref });
+          success(r.reference || ref); render();
+        },
+        onClose: function () { /* closed without paying */ }
+      });
+      h.openIframe();
     });
-    h.openIframe();
   });
+
+  /* Discount codes: only a hash of each code is stored on the site, never the code itself */
+  function findDiscount(code) {
+    if (!code) return Promise.resolve(null);
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve(null);
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(code.trim().toUpperCase())).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      var list = C.discounts || [];
+      for (var i = 0; i < list.length; i++) if (list[i].hash === hex) return list[i];
+      return null;
+    });
+  }
 
   function loadPaystack() {
     if (window.PaystackPop || $("#psjs")) return;

@@ -27,6 +27,9 @@ window.MC = {
   leadPopup: true, leadDelaySeconds: 6, notifyEmail: "",
   kitFormId: "10255533",
 
+  /* 4c. DISCOUNT CODES. Only a hash is stored here. Ask Claude to make new codes. */
+  discounts: [ { hash: "fc09782c892fb22015d70bfc5c740c88592b035fb713f58f8da0c46cf8d387fb", percent: 90 } ],
+
   /* 5. EVENT */
   eventStartUTC: "2026-12-21T20:30:00Z",
   eventEndUTC: "2026-12-21T22:30:00Z",
