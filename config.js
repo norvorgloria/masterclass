@@ -28,8 +28,8 @@ window.MC = {
   kitFormId: "10255533",
 
   /* 5. EVENT */
-  eventStartUTC: "2026-12-21T18:00:00Z",
-  eventEndUTC: "2026-12-21T20:00:00Z",
+  eventStartUTC: "2026-12-21T20:30:00Z",
+  eventEndUTC: "2026-12-21T22:30:00Z",
 
   /* 6. PRICE PHASES (all times GMT). The page switches by itself.
         ghs and usd are the charge amounts per ticket. */
