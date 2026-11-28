@@ -191,6 +191,107 @@
   }
   loadPaystack();
 
+
+  /* ---------- free toolkit popup ---------- */
+  (function () {
+    var box = $("#lead"); if (!box) return;
+    var LS = { sub: "mc_lead_sub", skip: "mc_lead_skip" }, SS = "mc_lead_shown";
+    function get(k, s) { try { return (s ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } }
+    function set(k, v, s) { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} }
+    var DAYS7 = 7 * 864e5, openedAt = Date.now(), lastFocus = null;
+
+    function blocked() {
+      if (C.leadPopup === false) return true;
+      if (get(LS.sub)) return true;                                   /* already subscribed */
+      var sk = +get(LS.skip); if (sk && Date.now() - sk < DAYS7) return true;   /* dismissed in last 7 days */
+      if (get(SS, true)) return true;                                 /* once per visit */
+      return false;
+    }
+    function busy() {                                                 /* never interrupt checkout or typing */
+      if (!modal.hidden) return true;
+      var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
+      return false;
+    }
+    function show(manual) {
+      if (!manual && (blocked() || busy())) return false;
+      if (!manual) set(SS, "1", true);
+      lastFocus = document.activeElement;
+      $("#leadForm").hidden = false; $("#leadDone").hidden = true;
+      box.hidden = false; document.body.style.overflow = "hidden";
+      setTimeout(function () { var f = $("#leadSub input[name=first_name]"); if (f) f.focus(); }, 60);
+      return true;
+    }
+    function hide(snooze) {
+      box.hidden = true; document.body.style.overflow = "";
+      if (snooze) set(LS.skip, String(Date.now()));
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    }
+
+    /* triggers */
+    var fired = false, ticketsInView = false;
+    function fire() { if (fired) return; if (show(false)) fired = true; }
+    function ready(min) { return Date.now() - openedAt >= min; }
+
+    var tk = $("#tickets");
+    if (tk && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { ticketsInView = es[0].isIntersecting; }, { threshold: .25 }).observe(tk);
+    }
+    var fine = window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+    if (fine) {
+      /* Desktop: exit intent after 10 seconds on the page */
+      document.addEventListener("mouseout", function (e) {
+        if (!e.relatedTarget && e.clientY <= 0 && ready(10000)) fire();
+      });
+      /* Fallback for people who never move to the tab bar: 60 seconds AND scrolled at least 30 percent */
+      setInterval(function () { if (!fired && ready(60000) && scrollPct() >= 30 && !ticketsInView) fire(); }, 2000);
+    } else {
+      /* Mobile: no exit intent exists. Show after 20 seconds AND 50 percent scroll, or 50 seconds AND 30 percent. */
+      setInterval(function () {
+        if (fired || ticketsInView) return;
+        var p = scrollPct();
+        if ((ready(20000) && p >= 50) || (ready(50000) && p >= 30)) fire();
+      }, 1500);
+    }
+    function scrollPct() {
+      var d = document.documentElement, h = d.scrollHeight - innerHeight;
+      return h > 0 ? (window.scrollY / h) * 100 : 0;
+    }
+
+    /* open and close */
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-lead]")) { e.preventDefault(); show(true); return; }
+      if (e.target.closest("[data-lead-close]")) { hide(!$("#leadDone").hidden ? false : true); }
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) hide(true); });
+    box.addEventListener("keydown", function (e) {            /* keep focus inside the popup */
+      if (e.key !== "Tab") return;
+      var f = $$("input,button,a[href]", box).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    /* submit to Kit */
+    $("#leadSub").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = e.target, em = f.email_address.value.trim(), err = $("#leadErr"), btn = $("#leadBtn");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = "Please enter a valid email address."; return; }
+      err.textContent = ""; btn.disabled = true; btn.textContent = "Sending...";
+      var fd = new FormData(); fd.append("email_address", em); if (f.first_name.value.trim()) fd.append("first_name", f.first_name.value.trim());
+      function done() { set(LS.sub, "1"); $("#leadForm").hidden = true; $("#leadDone").hidden = false; }
+      fetch("https://app.kit.com/forms/" + C.kitFormId + "/subscriptions", { method: "POST", body: fd, headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) { if (d && d.status && d.status !== "success") throw new Error("kit"); done(); })
+        .catch(function () {
+          /* Fall back to a plain request so the signup still reaches Kit */
+          fetch("https://app.kit.com/forms/" + C.kitFormId + "/subscriptions", { method: "POST", body: fd, mode: "no-cors" })
+            .then(done).catch(function () { btn.disabled = false; btn.textContent = "Send me the toolkit"; err.textContent = "Something went wrong. Please try again."; });
+        });
+    });
+  })();
+
   /* ---------- links, reveal ---------- */
   $("#footWa").href = "https://wa.me/" + C.supportWhatsApp;
   $("#footMail").href = "mailto:" + C.supportEmail; $("#footMail").textContent = C.supportEmail;

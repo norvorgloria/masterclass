@@ -32,6 +32,7 @@
     <a href="#vault">Resources</a>
     <a href="#gloria">Gloria</a>
     <a href="#faq">FAQ</a>
+    <button type="button" class="gift" data-lead>Free toolkit</button>
   </nav>
   <a class="btn btn-yellow btn-sm" href="#tickets">Get my ticket</a>
 </header>
@@ -304,6 +305,42 @@
         <a class="btn btn-ghost-dark" id="doneIcs" href="#">Download calendar file</a>
       </div>
       <p class="fine">Payment reference: <span id="doneRef"></span></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Free toolkit popup -->
+<div class="leadbox" id="lead" hidden>
+  <div class="lead-bg" data-lead-close></div>
+  <div class="lead-card" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
+    <button class="x" type="button" data-lead-close aria-label="Close">&times;</button>
+    <div class="lead-pic"><img src="gloria.jpg" alt="" loading="lazy"></div>
+    <div class="lead-body">
+      <div id="leadForm">
+        <p class="kicker">Free gift from Gloria</p>
+        <h3 id="leadTitle">Get your free LinkedIn Visibility Toolkit</h3>
+        <p>Start getting seen before the masterclass begins. You get:</p>
+        <ul class="lead-list">
+          <li>100 LinkedIn AI Prompts</li>
+          <li>LinkedIn Profile Optimisation Checklist</li>
+          <li>30 Day LinkedIn Content Calendar</li>
+        </ul>
+        <form id="leadSub" novalidate>
+          <input name="first_name" autocomplete="given-name" placeholder="First name">
+          <input name="email_address" type="email" autocomplete="email" required placeholder="Your best email">
+          <p class="err" id="leadErr" role="alert"></p>
+          <button class="btn btn-blue btn-block" type="submit" id="leadBtn">Send me the toolkit</button>
+        </form>
+        <button class="lead-skip" type="button" data-lead-close>No thanks</button>
+        <p class="fine">No spam. Unsubscribe at any time.</p>
+      </div>
+      <div id="leadDone" class="lead-ok" hidden>
+        <div class="ok">&#10003;</div>
+        <h3>Check your inbox</h3>
+        <p>Your toolkit is on its way. If you do not see it in a few minutes, look in your spam or promotions folder.</p>
+        <a class="btn btn-yellow" href="#tickets" data-lead-close>See the masterclass</a>
+      </div>
     </div>
   </div>
 </div>

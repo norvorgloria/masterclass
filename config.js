@@ -23,6 +23,10 @@ window.MC = {
   nairaPerDollar: 1360,
   chargeInNaira: false,
 
+  /* 4b. FREE TOOLKIT POPUP (Kit form). Turn off with leadPopup: false. */
+  leadPopup: true,
+  kitFormId: "10255533",
+
   /* 5. EVENT */
   eventStartUTC: "2026-12-21T18:00:00Z",
   eventEndUTC: "2026-12-21T20:00:00Z",
