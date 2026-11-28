@@ -78,7 +78,7 @@
       var seatNote = "";
       if (k === "diamond") seatNote = C.diamondLeft <= 0 ? "Sold out" : (C.diamondLeft < C.diamondTotal ? "Only " + C.diamondLeft + " of " + C.diamondTotal + " left" : "Only " + C.diamondTotal + " spots available");
       var alt = "";
-      if (cur === "NGN") alt = C.chargeInNaira ? "Charged in naira" : "Approx. value. Charged as " + fmt(ph.usd[k], "USD");
+      if (cur !== "GHS") alt = "Approx. value. Charged as " + fmt(ph.ghs[k], "GHS");
       var btn = closed ? '<a class="btn btn-blue btn-block" target="_blank" rel="noopener" href="https://wa.me/' + C.supportWhatsApp + '?text=' + encodeURIComponent("Hi, I would like to join the next masterclass waitlist") + '">Registration closed. Join the waitlist</a>'
         : out ? '<button class="btn btn-block" disabled>Sold out</button>'
         : '<button class="btn ' + (k === "diamond" ? "btn-yellow" : "btn-blue") + ' btn-block" data-buy="' + k + '">Get the ' + t.name.replace(" Ticket", "") + ' ticket</button>';
@@ -91,7 +91,7 @@
         '<div class="left">' + (seatNote || '&nbsp;') + '</div>' + btn + '</article>';
     }).join("");
 
-    $("#curNote").textContent = cur === "NGN" && !C.chargeInNaira ? "Naira amounts are a guide based on today's rate. Nigerian payments are charged in US dollars by Paystack." : "";
+    $("#curNote").textContent = cur !== "GHS" ? "Dollar and naira amounts are a guide. Payment is taken in Ghana cedis and your bank converts it, so the final amount on your statement may differ slightly." : "";
 
     /* hero chips and sticky */
     var bp = fmt(amount(ph, "basic", cur), cur);
@@ -122,12 +122,12 @@
   function openBuy(key) {
     var i = phaseIdx(); if (i < 0) return;
     var ph = P[i], price = amount(ph, key, cur);
-    var chargeCur = cur === "NGN" ? (C.chargeInNaira ? "NGN" : "USD") : cur;
-    var chargeAmt = cur === "NGN" && !C.chargeInNaira ? ph.usd[key] : price;
+    var chargeCur = "GHS", chargeAmt = ph.ghs[key];   /* Paystack Ghana charges in cedis; international cards are converted by the buyer's bank */
     sel = { key: key, phase: ph.name, chargeCur: chargeCur, chargeAmt: chargeAmt };
     $("#mPhase").textContent = ph.name + " price";
     $("#mTicket").textContent = T[key].name;
     $("#mPrice").textContent = fmt(chargeAmt, chargeCur);
+    $("#mNote").textContent = cur === "GHS" ? "" : "You pay in Ghana cedis. Your bank converts it to your own currency, about " + fmt(price, cur) + " at today's rate.";
     $("#mErr").textContent = "";
     $("#mForm").hidden = false; $("#mDone").hidden = true;
     $("#payBtn").disabled = false; $("#payBtn").textContent = "Pay " + fmt(chargeAmt, chargeCur) + " securely";
