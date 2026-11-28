@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -329,6 +329,7 @@
         <form id="leadSub" novalidate>
           <input name="first_name" autocomplete="given-name" placeholder="First name">
           <input name="email_address" type="email" autocomplete="email" required placeholder="Your best email">
+          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Your WhatsApp number (with country code)">
           <p class="err" id="leadErr" role="alert"></p>
           <button class="btn btn-blue btn-block" type="submit" id="leadBtn">Send me the toolkit</button>
         </form>
@@ -345,7 +346,7 @@
   </div>
 </div>
 
-<script src="config.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

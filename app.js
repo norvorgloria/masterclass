@@ -285,18 +285,33 @@
     /* submit to Kit */
     $("#leadSub").addEventListener("submit", function (e) {
       e.preventDefault();
-      var f = e.target, em = f.email_address.value.trim(), err = $("#leadErr"), btn = $("#leadBtn");
+      var f = e.target, em = f.email_address.value.trim(), ph = f.phone.value.trim(), err = $("#leadErr"), btn = $("#leadBtn");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = "Please enter a valid email address."; return; }
+      if (ph.replace(/\D/g, "").length < 9) { err.textContent = "Please enter your WhatsApp number with country code."; return; }
       err.textContent = ""; btn.disabled = true; btn.textContent = "Sending...";
-      var fd = new FormData(); fd.append("email_address", em); if (f.first_name.value.trim()) fd.append("first_name", f.first_name.value.trim());
-      function done() { notify("New free toolkit signup", { Name: f.first_name.value.trim() || "(not given)", Email: em, Source: "Masterclass site popup" }); set(LS.sub, "1"); $("#leadForm").hidden = true; $("#leadDone").hidden = false; }
-      fetch("https://app.kit.com/forms/" + C.kitFormId + "/subscriptions", { method: "POST", body: fd, headers: { Accept: "application/json" } })
+      var nm = f.first_name.value.trim(), finished = false;
+      function mk(withPhone) {
+        var fd = new FormData(); fd.append("email_address", em); if (nm) fd.append("first_name", nm);
+        if (withPhone) fd.append("fields[phone_number]", ph);
+        return fd;
+      }
+      function done() {
+        if (finished) return; finished = true;
+        notify("New free toolkit signup", { Name: nm || "(not given)", Email: em, WhatsApp: ph, Source: "Masterclass site popup" });
+        set(LS.sub, "1"); $("#leadForm").hidden = true; $("#leadDone").hidden = false;
+      }
+      function fail() { if (finished) return; btn.disabled = false; btn.textContent = "Send me the toolkit"; err.textContent = "Something went wrong. Please try again."; }
+      var url = "https://app.kit.com/forms/" + C.kitFormId + "/subscriptions";
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+      fetch(url, { method: "POST", body: mk(true), headers: { Accept: "application/json" }, signal: ctl ? ctl.signal : undefined })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (d) { if (d && d.status && d.status !== "success") throw new Error("kit"); done(); })
+        .then(function (d) { clearTimeout(timer); if (d && d.status && d.status !== "success") throw new Error("kit"); done(); })
         .catch(function () {
-          /* Fall back to a plain request so the signup still reaches Kit */
-          fetch("https://app.kit.com/forms/" + C.kitFormId + "/subscriptions", { method: "POST", body: fd, mode: "no-cors" })
-            .then(done).catch(function () { btn.disabled = false; btn.textContent = "Send me the toolkit"; err.textContent = "Something went wrong. Please try again."; });
+          clearTimeout(timer);
+          /* Retry without the phone field so the email still reaches Kit. The phone is in your alert email either way. */
+          fetch(url, { method: "POST", body: mk(false), mode: "no-cors" }).then(done).catch(fail);
+          setTimeout(done, 1500);
         });
     });
   })();
