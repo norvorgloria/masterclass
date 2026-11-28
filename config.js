@@ -24,7 +24,7 @@ window.MC = {
   chargeInNaira: false,
 
   /* 4b. FREE TOOLKIT POPUP (Kit form). Turn off with leadPopup: false. */
-  leadPopup: true, leadDelaySeconds: 6, notifyEmail: "admin@glorianorvor.com",
+  leadPopup: true, leadDelaySeconds: 6, notifyEmail: "",
   kitFormId: "10255533",
 
   /* 5. EVENT */
