@@ -30,6 +30,9 @@ window.MC = {
   /* 4c. DISCOUNT CODES. Only a hash is stored here. Ask Claude to make new codes. */
   discounts: [],
 
+  /* Google Meet link shown after payment and added to calendar events */
+  meetLink: "https://meet.google.com/qjq-dggd-bht",
+
   /* 5. EVENT */
   eventStartUTC: "2026-12-21T20:30:00Z",
   eventEndUTC: "2026-12-21T22:30:00Z",

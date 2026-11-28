@@ -146,9 +146,9 @@
   function calLinks(ref) {
     var s = C.eventStartUTC.replace(/[-:]/g, "").replace(/\.\d+/, ""), en = C.eventEndUTC.replace(/[-:]/g, "").replace(/\.\d+/, "");
     var title = "Build Your 2027 Brand and Business in 3 Days With AI";
-    var desc = "Live masterclass with Gloria Norvor on Google Meet. Join the WhatsApp group for the link and updates.";
-    $("#doneCal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + s + "/" + en + "&details=" + encodeURIComponent(desc) + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;COUNT=3");
-    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:LVA", "BEGIN:VEVENT", "UID:" + ref + "@lva", "DTSTAMP:" + s, "DTSTART:" + s, "DTEND:" + en, "RRULE:FREQ=DAILY;COUNT=3", "SUMMARY:" + title, "DESCRIPTION:" + desc, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    var desc = "Live masterclass with Gloria Norvor on Google Meet" + (C.meetLink ? ". Meet link: " + C.meetLink : ". Join the WhatsApp group for the link") + ". Updates in the WhatsApp group.";
+    $("#doneCal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + s + "/" + en + "&details=" + encodeURIComponent(desc) + "&location=" + encodeURIComponent(C.meetLink || "Google Meet") + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;COUNT=3");
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:LVA", "BEGIN:VEVENT", "UID:" + ref + "@lva", "DTSTAMP:" + s, "DTSTART:" + s, "DTEND:" + en, "RRULE:FREQ=DAILY;COUNT=3", "SUMMARY:" + title, "LOCATION:" + (C.meetLink || "Google Meet"), "DESCRIPTION:" + desc + (C.meetLink ? " Meet link: " + C.meetLink : ""), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     $("#doneIcs").href = "data:text/calendar;charset=utf8," + encodeURIComponent(ics);
     $("#doneIcs").setAttribute("download", "masterclass.ics");
   }
@@ -166,7 +166,7 @@
 
   function success(ref) {
     $("#mForm").hidden = true; $("#mDone").hidden = false;
-    $("#doneWa").href = C.whatsappGroupLink; $("#doneRef").textContent = ref;
+    $("#doneWa").href = C.whatsappGroupLink; $("#doneMeet").href = C.meetLink || "#"; $("#doneMeet").hidden = !C.meetLink; $("#doneRef").textContent = ref;
     calLinks(ref);
     C.seatsLeft = Math.max(0, C.seatsLeft - 1);
   }
