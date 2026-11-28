@@ -153,6 +153,17 @@
     $("#doneIcs").setAttribute("download", "masterclass.ics");
   }
 
+  /* Email alert to the owner (via FormSubmit, no server needed) */
+  function notify(subject, fields) {
+    if (!C.notifyEmail) return;
+    var body = { _subject: subject, _template: "table", _captcha: "false" };
+    for (var k in fields) body[k] = fields[k];
+    try {
+      fetch("https://formsubmit.co/ajax/" + C.notifyEmail, { method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) }).catch(function () {});
+    } catch (x) {}
+  }
+
   function success(ref) {
     $("#mForm").hidden = true; $("#mDone").hidden = false;
     $("#doneWa").href = C.whatsappGroupLink; $("#doneRef").textContent = ref;
@@ -179,7 +190,10 @@
         { display_name: "WhatsApp", variable_name: "whatsapp", value: phone },
         { display_name: "Full name", variable_name: "full_name", value: name }
       ] },
-      callback: function (r) { success(r.reference || ref); render(); },
+      callback: function (r) {
+        notify("New masterclass payment: " + T[sel.key].name, { Name: name, Email: email, WhatsApp: phone, Ticket: T[sel.key].name, "Price phase": sel.phase, Amount: fmt(sel.chargeAmt, sel.chargeCur), Reference: r.reference || ref });
+        success(r.reference || ref); render();
+      },
       onClose: function () { /* closed without paying */ }
     });
     h.openIframe();
@@ -202,6 +216,7 @@
 
     function blocked() {
       if (C.leadPopup === false) return true;
+      if (/[?&]lead=1/.test(location.search)) return !!get(SS, true);   /* preview link: ignore saved snooze */
       if (get(LS.sub)) return true;                                   /* already subscribed */
       var sk = +get(LS.skip); if (sk && Date.now() - sk < DAYS7) return true;   /* dismissed in last 7 days */
       if (get(SS, true)) return true;                                 /* once per visit */
@@ -228,30 +243,24 @@
     }
 
     /* triggers */
-    var fired = false, ticketsInView = false;
+    var fired = false;
     function fire() { if (fired) return; if (show(false)) fired = true; }
     function ready(min) { return Date.now() - openedAt >= min; }
-
-    var tk = $("#tickets");
-    if (tk && "IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { ticketsInView = es[0].isIntersecting; }, { threshold: .25 }).observe(tk);
-    }
     var fine = window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches;
+    var FIRST = (C.leadDelaySeconds || 6) * 1000;
 
+    /* Main trigger: a few seconds after landing (inside the first 10 seconds) on every device.
+       If someone is typing or checking out at that moment, it waits and shows as soon as they stop. */
+    setTimeout(function () {
+      fire();
+      var t = setInterval(function () { if (fired || blocked()) { clearInterval(t); return; } fire(); }, 1500);
+    }, FIRST);
+
+    /* Safety net for desktop: if it was blocked for any reason, exit intent also works after 10 seconds */
     if (fine) {
-      /* Desktop: exit intent after 10 seconds on the page */
       document.addEventListener("mouseout", function (e) {
         if (!e.relatedTarget && e.clientY <= 0 && ready(10000)) fire();
       });
-      /* Fallback for people who never move to the tab bar: 60 seconds AND scrolled at least 30 percent */
-      setInterval(function () { if (!fired && ready(60000) && scrollPct() >= 30 && !ticketsInView) fire(); }, 2000);
-    } else {
-      /* Mobile: no exit intent exists. Show after 20 seconds AND 50 percent scroll, or 50 seconds AND 30 percent. */
-      setInterval(function () {
-        if (fired || ticketsInView) return;
-        var p = scrollPct();
-        if ((ready(20000) && p >= 50) || (ready(50000) && p >= 30)) fire();
-      }, 1500);
     }
     function scrollPct() {
       var d = document.documentElement, h = d.scrollHeight - innerHeight;
@@ -280,7 +289,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = "Please enter a valid email address."; return; }
       err.textContent = ""; btn.disabled = true; btn.textContent = "Sending...";
       var fd = new FormData(); fd.append("email_address", em); if (f.first_name.value.trim()) fd.append("first_name", f.first_name.value.trim());
-      function done() { set(LS.sub, "1"); $("#leadForm").hidden = true; $("#leadDone").hidden = false; }
+      function done() { notify("New free toolkit signup", { Name: f.first_name.value.trim() || "(not given)", Email: em, Source: "Masterclass site popup" }); set(LS.sub, "1"); $("#leadForm").hidden = true; $("#leadDone").hidden = false; }
       fetch("https://app.kit.com/forms/" + C.kitFormId + "/subscriptions", { method: "POST", body: fd, headers: { Accept: "application/json" } })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (d) { if (d && d.status && d.status !== "success") throw new Error("kit"); done(); })
@@ -295,6 +304,7 @@
   /* ---------- links, reveal ---------- */
   $("#footWa").href = "https://wa.me/" + C.supportWhatsApp;
   $("#footMail").href = "mailto:" + C.supportEmail; $("#footMail").textContent = C.supportEmail;
+  $("#faqWa").href = "https://wa.me/" + C.supportWhatsApp;
   $("#faqMail").href = "mailto:" + C.supportEmail; $("#faqMail").textContent = C.supportEmail;
 
   if ("IntersectionObserver" in window) {
