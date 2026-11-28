@@ -25,7 +25,7 @@ window.MC = {
 
   /* 4b. FREE TOOLKIT POPUP (Kit form). Turn off with leadPopup: false. */
   leadPopup: true, leadDelaySeconds: 6, notifyEmail: "",
-  kitFormId: "10255533",
+  kitFormId: "10255533", kitBuyersFormId: "10256354",
 
   /* 4c. DISCOUNT CODES. Only a hash is stored here. Ask Claude to make new codes. */
   discounts: [],

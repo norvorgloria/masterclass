@@ -164,6 +164,23 @@
     } catch (x) {}
   }
 
+  /* Add every paying buyer to the Kit form "Masterclass buyers" so emails can reach them */
+  function addBuyerToKit(name, email, phone) {
+    if (!C.kitBuyersFormId) return;
+    var url = "https://app.kit.com/forms/" + C.kitBuyersFormId + "/subscriptions";
+    function mk(withPhone) {
+      var fd = new FormData(); fd.append("email_address", email); fd.append("first_name", name.split(/\s+/)[0]);
+      if (withPhone) fd.append("fields[phone_number]", phone);
+      return fd;
+    }
+    try {
+      fetch(url, { method: "POST", body: mk(true), headers: { Accept: "application/json" }, keepalive: true })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) { if (d && d.status && d.status !== "success") throw new Error("kit"); })
+        .catch(function () { fetch(url, { method: "POST", body: mk(false), mode: "no-cors", keepalive: true }).catch(function () {}); });
+    } catch (x) {}
+  }
+
   function success(ref) {
     $("#mForm").hidden = true; $("#mDone").hidden = false;
     $("#doneWa").href = C.whatsappGroupLink; $("#doneMeet").href = C.meetLink || "#"; $("#doneMeet").hidden = !C.meetLink; $("#doneRef").textContent = ref;
@@ -199,7 +216,8 @@
         ] },
         callback: function (r) {
           notify("New masterclass payment: " + T[sel.key].name, { Name: name, Email: email, WhatsApp: phone, Ticket: T[sel.key].name, "Price phase": sel.phase, Amount: fmt(amt, sel.chargeCur), Reference: r.reference || ref });
-          success(r.reference || ref); render();
+          addBuyerToKit(name, email, phone);
+        success(r.reference || ref); render();
         },
         onClose: function () { /* closed without paying */ }
       });
