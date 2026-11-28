@@ -1,0 +1,42 @@
+/* ============================================================
+   MASTERCLASS SETTINGS: the only file you need to edit.
+   ============================================================ */
+window.MC = {
+  /* 1. PAYSTACK. Paste your PUBLIC key (starts with pk_live_ or pk_test_).
+        Never paste your secret key (sk_...) anywhere on this site. */
+  paystackPublicKey: "pk_live_ced0a82e95e51f80353aff57558395c9d79debff",
+
+  /* 2. SEATS. Change these two numbers as tickets sell. */
+  seatsTotal: 100,
+  seatsLeft: 100,
+  diamondTotal: 10,
+  diamondLeft: 10,
+
+  /* 3. LINKS */
+  whatsappGroupLink: "https://chat.whatsapp.com/DdPFwvFgqMz8qONa4b5Uss",
+  supportWhatsApp: "233538860811",          /* digits only, with country code */
+  supportEmail: "admin@glorianorvor.com",
+
+  /* 4. NAIRA. Nigerians see naira prices. Paystack Ghana accounts usually
+        cannot charge in naira, so by default Nigerians are charged in USD.
+        Set chargeInNaira to true only if NGN is enabled on your Paystack. */
+  nairaPerDollar: 1360,
+  chargeInNaira: false,
+
+  /* 5. EVENT */
+  eventStartUTC: "2026-12-21T18:00:00Z",
+  eventEndUTC: "2026-12-21T20:00:00Z",
+
+  /* 6. PRICE PHASES (all times GMT). The page switches by itself.
+        ghs and usd are the charge amounts per ticket. */
+  phases: [
+    { name: "Webinar exclusive", from: "2026-11-28T00:00:00Z", to: "2026-12-01T00:00:00Z",
+      ghs: { basic: 197, golden: 900, diamond: 2000 }, usd: { basic: 20, golden: 90, diamond: 200 } },
+    { name: "Early bird", from: "2026-12-01T00:00:00Z", to: "2026-12-08T00:00:00Z",
+      ghs: { basic: 297, golden: 1100, diamond: 2300 }, usd: { basic: 30, golden: 110, diamond: 230 } },
+    { name: "Standard", from: "2026-12-08T00:00:00Z", to: "2026-12-15T00:00:00Z",
+      ghs: { basic: 497, golden: 1300, diamond: 2600 }, usd: { basic: 50, golden: 130, diamond: 260 } },
+    { name: "Final call", from: "2026-12-15T00:00:00Z", to: "2026-12-21T00:00:00Z",
+      ghs: { basic: 980, golden: 1500, diamond: 3000 }, usd: { basic: 98, golden: 150, diamond: 300 } }
+  ]
+};
