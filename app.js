@@ -164,8 +164,25 @@
     } catch (x) {}
   }
 
-  /* Add every paying buyer to the Kit form "Masterclass buyers" so emails can reach them */
+  /* Add every paying buyer to Kit. Two routes: the Kit form (backup) and our relay, which also tags them "Masterclass buyer".
+     Failed relay calls are saved on the buyer's phone and retried the next time the site opens. */
+  function relayBuyer(b) {
+    if (!C.buyerRelayUrl) return;
+    try {
+      fetch(C.buyerRelayUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b), keepalive: true })
+        .then(function (r) { if (!r.ok) throw new Error("relay"); dropPending(b.email); })
+        .catch(function () { savePending(b); });
+    } catch (x) { savePending(b); }
+  }
+  function getPending() { try { return JSON.parse(localStorage.getItem("mc_pending_buyers") || "[]"); } catch (x) { return []; } }
+  function setPending(l) { try { localStorage.setItem("mc_pending_buyers", JSON.stringify(l)); } catch (x) {} }
+  function savePending(b) { var l = getPending().filter(function (p) { return p.email !== b.email; }); l.push(b); setPending(l); }
+  function dropPending(email) { setPending(getPending().filter(function (p) { return p.email !== email; })); }
+  function retryPending() { getPending().forEach(relayBuyer); }
+  retryPending();
+
   function addBuyerToKit(name, email, phone) {
+    relayBuyer({ name: name, email: email, phone: phone });
     if (!C.kitBuyersFormId) return;
     var url = "https://app.kit.com/forms/" + C.kitBuyersFormId + "/subscriptions";
     function mk(withPhone) {

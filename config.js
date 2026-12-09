@@ -26,6 +26,8 @@ window.MC = {
   /* 4b. FREE TOOLKIT POPUP (Kit form). Turn off with leadPopup: false. */
   leadPopup: true, leadDelaySeconds: 6, notifyEmail: "",
   kitFormId: "10255533", kitBuyersFormId: "10256354",
+  /* Relay that adds each buyer to Kit and tags them "Masterclass buyer" (Cloudflare Worker) */
+  buyerRelayUrl: "https://patient-mud-398a.glorianorvor4.workers.dev",
 
   /* 4c. DISCOUNT CODES. Only a hash is stored here. Ask Claude to make new codes. */
   discounts: [],
