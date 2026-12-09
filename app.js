@@ -131,7 +131,7 @@
     $("#mErr").textContent = "";
     $("#mForm").hidden = false; $("#mDone").hidden = true;
     $("#payBtn").disabled = false; $("#payBtn").textContent = "Pay " + fmt(chargeAmt, chargeCur) + " securely";
-    modal.hidden = false; document.body.style.overflow = "hidden";
+    if (window.track) track("open_checkout"); modal.hidden = false; document.body.style.overflow = "hidden";
     setTimeout(function () { var f = $("#buy input"); if (f) f.focus(); }, 50);
   }
   function closeBuy() { modal.hidden = true; document.body.style.overflow = ""; }
@@ -234,6 +234,7 @@
         callback: function (r) {
           notify("New masterclass payment: " + T[sel.key].name, { Name: name, Email: email, WhatsApp: phone, Ticket: T[sel.key].name, "Price phase": sel.phase, Amount: fmt(amt, sel.chargeCur), Reference: r.reference || ref });
           addBuyerToKit(name, email, phone);
+          if (window.track) track("purchase_complete", { ticket: T[sel.key].name });
         success(r.reference || ref); render();
         },
         onClose: function () { /* closed without paying */ }
@@ -353,7 +354,7 @@
       function done() {
         if (finished) return; finished = true;
         notify("New free toolkit signup", { Name: nm || "(not given)", Email: em, WhatsApp: ph, Source: "Masterclass site popup" });
-        set(LS.sub, "1"); $("#leadForm").hidden = true; $("#leadDone").hidden = false;
+        if (window.track) track("toolkit_signup"); set(LS.sub, "1"); $("#leadForm").hidden = true; $("#leadDone").hidden = false;
       }
       function fail() { if (finished) return; btn.disabled = false; btn.textContent = "Send me the toolkit"; err.textContent = "Something went wrong. Please try again."; }
       var url = "https://app.kit.com/forms/" + C.kitFormId + "/subscriptions";
