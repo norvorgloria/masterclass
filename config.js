@@ -9,6 +9,7 @@ window.MC = {
   /* 2. SEATS. Change these two numbers as tickets sell. */
   seatsTotal: 100,
   seatsLeft: 100,
+  showDiamond: false,   /* true brings back the Diamond ticket with private coaching */
   diamondTotal: 10,
   diamondLeft: 10,
 

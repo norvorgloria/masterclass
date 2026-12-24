@@ -359,3 +359,26 @@ h2 mark{white-space:nowrap}
 @media(max-width:560px){.hero .eyebrow{font-size:10.5px;letter-spacing:.01em;padding:7px 12px;white-space:nowrap}h2 mark{white-space:normal}}
 .hero h1{text-wrap:balance}
 @media(max-width:900px){.yr{font-size:min(37vw,195px)}.bubble{top:auto;bottom:26px;right:2px;width:158px;padding:9px 13px}.chip-b{top:36%}}
+
+/* less text, bigger text */
+body{font-size:18px}
+.note,.fine{font-size:15px}
+.kicker,.eyebrow{font-size:14px}
+.hero .lead{font-size:clamp(20px,1.75vw,24px);font-weight:500;margin:22px 0 26px}
+.trust{font-size:18px;margin-top:26px}
+.hero-media .chip span,.bubble{font-size:14px}
+.day li,.tk li,.quotes blockquote{font-size:18px;line-height:1.45}
+.day .tag{font-size:19px}
+.day-d,.day-n{font-size:15px}
+.deliver{font-size:19px}.deliver span{font-size:13px}
+.ph{font-size:15px}.ph b{font-size:17px}
+.tickets{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));max-width:900px;margin:0 auto}
+.tk .sub{min-height:0;font-size:18px}
+.tk h3{font-size:32px}
+.why{background:var(--yellow);border:2.5px solid var(--ink);border-radius:14px;padding:13px 16px;font-weight:700;margin:0 0 14px;transform:rotate(-1deg)}
+.gloria p{font-size:20px}
+.stats span{font-size:14px}
+.quotes figcaption span{font-size:15px}
+.quotes b{font-size:20px}
+summary{font-size:21px}
+.tk ul,.day ul{align-content:start}

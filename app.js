@@ -10,13 +10,15 @@
   function now() { return Date.now() + (fake || 0); }
 
   var T = {
-    basic: { name: "Basic Ticket", sub: "Build your future.",
-      items: ["Live masterclass over 2 days", "Lifetime recordings", "Masterclass workbooks and resources", "Six AI assistant templates", "30 day accountability group"] },
-    golden: { name: "Golden Ticket", sub: "Build your future and accelerate your growth.", ribbon: "Best value",
-      items: ["Full access to the LinkedIn Visibility Course", "Additional LinkedIn growth and monetisation training"], more: "Everything in Basic, plus:" },
-    diamond: { name: "Diamond Ticket", sub: "Build your future with personalised guidance.", ribbon: "Only 10 spots",
-      items: ["A private one hour coaching session with Gloria Norvor", "Personalised brand and business strategy", "Direct feedback on your 2027 roadmap"], more: "Everything in Golden, plus:" }
+    basic: { name: "Basic Ticket", sub: "Just the masterclass.",
+      items: ["2 days live with Gloria", "Recordings of both days"] },
+    golden: { name: "Golden Ticket", sub: "The masterclass and the academy.", ribbon: "Best value",
+      items: ["2 days live with Gloria", "Recordings of both days", "90 days of access to the LinkedIn Visibility Course", "10 modules and 50+ videos"],
+      why: { GHS: "The course alone is GHS 980 on the academy website. Here you get the live masterclass too.", other: "The course alone is $99 on the academy website. Here you get the live masterclass too." } },
+    diamond: { name: "Diamond Ticket", sub: "Everything, with private coaching.", ribbon: "Only 10 spots",
+      items: ["A private one hour coaching session with Gloria Norvor"], more: "Everything in Golden, plus:" }
   };
+  var KEYS = C.showDiamond ? ["basic", "golden", "diamond"] : ["basic", "golden"];
 
   /* ---------- currency ---------- */
   var cur = "USD";
@@ -72,7 +74,7 @@
     var left = C.seatsLeft, soldAll = left <= 0;
 
     /* tickets */
-    $("#tickets-grid").innerHTML = ["basic", "golden", "diamond"].map(function (k) {
+    $("#tickets-grid").innerHTML = KEYS.map(function (k) {
       var t = T[k], price = amount(ph, k, cur), was = nx ? amount(nx, k, cur) : 0;
       var out = soldAll || (k === "diamond" && C.diamondLeft <= 0);
       var seatNote = "";
@@ -88,6 +90,7 @@
         '<div class="was">' + (was ? fmt(was, cur) + ' from ' + startLabel(nx.f) : '&nbsp;') + '</div>' +
         '<div class="now">' + fmt(price, cur) + '</div><div class="alt">' + (alt || '&nbsp;') + '</div>' +
         '<ul>' + (t.more ? '<li class="more">' + t.more + '</li>' : '') + t.items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        (t.why ? '<p class="why">' + (cur === "GHS" ? t.why.GHS : t.why.other) + '</p>' : '') +
         '<div class="left">' + (seatNote || '&nbsp;') + '</div>' + btn + '</article>';
     }).join("");
 
@@ -98,7 +101,7 @@
     $("#heroPrice").textContent = bp;
     $("#heroSeats").textContent = left >= C.seatsTotal ? C.seatsTotal + " seats" : left + " seats left";
     $("#stickyPrice").textContent = closed ? "Registration closed" : "Basic from " + bp;
-    var fs = left >= C.seatsTotal ? "Only " + C.seatsTotal + " seats in total. Diamond is limited to " + C.diamondTotal + "." : left + " of " + C.seatsTotal + " seats left.";
+    var fs = left >= C.seatsTotal ? "Only " + C.seatsTotal + " seats in total." + (C.showDiamond ? " Diamond is limited to " + C.diamondTotal + "." : "") : left + " of " + C.seatsTotal + " seats left.";
     $("#finalSeats").textContent = closed ? "" : fs;
 
     $("#phaseName").textContent = closed ? "Registration closed" : ph.name;
