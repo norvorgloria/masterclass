@@ -265,16 +265,15 @@
   /* ---------- free toolkit popup ---------- */
   (function () {
     var box = $("#lead"); if (!box) return;
-    var LS = { sub: "mc_lead_sub", skip: "mc_lead_skip" }, SS = "mc_lead_shown";
+    var K = "_" + (C.leadCampaign || "1"), LS = { sub: "mc_lead_sub" + K }, SS = "mc_lead_shown" + K;   /* new campaign name = everyone sees the popup again */
     function get(k, s) { try { return (s ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } }
     function set(k, v, s) { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} }
-    var DAYS7 = 7 * 864e5, openedAt = Date.now(), lastFocus = null;
+    var openedAt = Date.now(), lastFocus = null;
 
     function blocked() {
       if (C.leadPopup === false) return true;
       if (/[?&]lead=1/.test(location.search)) return !!get(SS, true);   /* preview link: ignore saved snooze */
-      if (get(LS.sub)) return true;                                   /* already subscribed */
-      var sk = +get(LS.skip); if (sk && Date.now() - sk < DAYS7) return true;   /* dismissed in last 7 days */
+      if (get(LS.sub)) return true;                                   /* already signed up in this launch */
       if (get(SS, true)) return true;                                 /* once per visit */
       return false;
     }
@@ -294,7 +293,7 @@
     }
     function hide(snooze) {
       box.hidden = true; document.body.style.overflow = "";
-      if (snooze) set(LS.skip, String(Date.now()));
+      
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
     }
 

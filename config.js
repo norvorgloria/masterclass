@@ -24,7 +24,10 @@ window.MC = {
   chargeInNaira: false,
 
   /* 4b. FREE TOOLKIT POPUP (Kit form). Turn off with leadPopup: false. */
-  leadPopup: true, leadDelaySeconds: 6, notifyEmail: "",
+  /* Change leadCampaign for every new launch or new free gift, and the popup shows to everyone again,
+     including people who closed it or signed up before. */
+  leadCampaign: "jan2027",
+  leadPopup: true, leadDelaySeconds: 3, notifyEmail: "",
   kitFormId: "10255533", kitBuyersFormId: "10256354",
   /* Relay that adds each buyer to Kit and tags them "Masterclass buyer" (Cloudflare Worker) */
   buyerRelayUrl: "https://patient-mud-398a.glorianorvor4.workers.dev",
