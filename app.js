@@ -11,7 +11,7 @@
 
   var T = {
     basic: { name: "Basic Ticket", sub: "Build your future.",
-      items: ["Live masterclass over 3 days", "Lifetime recordings", "Masterclass workbooks and resources", "Six AI assistant templates", "30 day accountability group"] },
+      items: ["Live masterclass over 2 days", "Lifetime recordings", "Masterclass workbooks and resources", "Six AI assistant templates", "30 day accountability group"] },
     golden: { name: "Golden Ticket", sub: "Build your future and accelerate your growth.", ribbon: "Best value",
       items: ["Full access to the LinkedIn Visibility Course", "Additional LinkedIn growth and monetisation training"], more: "Everything in Basic, plus:" },
     diamond: { name: "Diamond Ticket", sub: "Build your future with personalised guidance.", ribbon: "Only 10 spots",
@@ -103,7 +103,7 @@
 
     $("#phaseName").textContent = closed ? "Registration closed" : ph.name;
     $("#phaseSub").textContent = closed ? "" : (nx ? "until the next price increase" : "until registration closes");
-    $("#topbarText").textContent = closed ? "Registration for the Dec 2026 masterclass is closed" : ph.name + " prices end in";
+    $("#topbarText").textContent = closed ? "Registration for the Jan 2027 masterclass is closed" : ph.name + " prices end in";
     $("#finalLabel").textContent = closed ? "" : (nx ? "Current price ends in" : "Registration closes in");
     tick();
   }
@@ -145,10 +145,10 @@
 
   function calLinks(ref) {
     var s = C.eventStartUTC.replace(/[-:]/g, "").replace(/\.\d+/, ""), en = C.eventEndUTC.replace(/[-:]/g, "").replace(/\.\d+/, "");
-    var title = "Build Your 2027 Brand and Business in 3 Days With AI";
+    var title = "Build Your 2027 Brand and Business in 2 Days With AI";
     var desc = "Live masterclass with Gloria Norvor on Google Meet" + (C.meetLink ? ". Meet link: " + C.meetLink : ". Join the WhatsApp group for the link") + ". Updates in the WhatsApp group.";
-    $("#doneCal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + s + "/" + en + "&details=" + encodeURIComponent(desc) + "&location=" + encodeURIComponent(C.meetLink || "Google Meet") + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;COUNT=3");
-    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:LVA", "BEGIN:VEVENT", "UID:" + ref + "@lva", "DTSTAMP:" + s, "DTSTART:" + s, "DTEND:" + en, "RRULE:FREQ=DAILY;COUNT=3", "SUMMARY:" + title, "LOCATION:" + (C.meetLink || "Google Meet"), "DESCRIPTION:" + desc + (C.meetLink ? " Meet link: " + C.meetLink : ""), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    $("#doneCal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + s + "/" + en + "&details=" + encodeURIComponent(desc) + "&location=" + encodeURIComponent(C.meetLink || "Google Meet") + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;COUNT=2");
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:LVA", "BEGIN:VEVENT", "UID:" + ref + "@lva", "DTSTAMP:" + s, "DTSTART:" + s, "DTEND:" + en, "RRULE:FREQ=DAILY;COUNT=2", "SUMMARY:" + title, "LOCATION:" + (C.meetLink || "Google Meet"), "DESCRIPTION:" + desc + (C.meetLink ? " Meet link: " + C.meetLink : ""), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     $("#doneIcs").href = "data:text/calendar;charset=utf8," + encodeURIComponent(ics);
     $("#doneIcs").setAttribute("download", "masterclass.ics");
   }
