@@ -257,6 +257,7 @@
           notify("New masterclass payment: " + T[sel.key].name, { Name: name, Email: email, WhatsApp: phone, Ticket: T[sel.key].name, "Price phase": sel.phase, Amount: fmt(amt, sel.chargeCur), Reference: r.reference || ref });
           addBuyerToKit(name, email, phone);
           if (window.track) track("purchase_complete", { ticket: T[sel.key].name });
+          try { localStorage.setItem("mc_lead_sub_" + C.leadCampaign, String(Date.now())); } catch (x) {}
           if (T[sel.key].course) enrol(r.reference || ref);
           success(r.reference || ref, email); render();
         },
@@ -285,21 +286,21 @@
   loadPaystack();
 
 
-  /* ---------- free toolkit popup ---------- */
+  /* ---------- quiz popup ---------- */
   (function () {
     var box = $("#lead"); if (!box) return;
-    var K = "_" + (C.leadCampaign || "1"), LS = { sub: "mc_lead_sub" + K }, SS = "mc_lead_shown" + K;   /* new campaign name = everyone sees the popup again */
+    var K = "_" + (C.leadCampaign || "1"), LS = { sub: "mc_lead_sub" + K };
     function get(k, s) { try { return (s ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } }
     function set(k, v, s) { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} }
     var openedAt = Date.now(), lastFocus = null;
 
+    /* Shows on every visit and every page load. It only stays away when:
+       they finished the quiz or bought a ticket in the last 24 hours, or they just came from the quiz. */
     function blocked() {
       if (C.leadPopup === false) return true;
-      if (/[?&]lead=1/.test(location.search)) return !!get(SS, true);   /* preview link: ignore saved snooze */
-      if (/[?&]buy=/.test(location.search)) return true;   /* came from the quiz to pay */
-      if (get(LS.sub)) return true;                                   /* already signed up in this launch */
-      if (get(SS, true)) return true;                                 /* once per visit */
-      return false;
+      if (/[?&]buy=/.test(location.search) || /\/score\//.test(document.referrer)) return true;
+      var t = +get(LS.sub) || 0;
+      return Date.now() - t < (C.leadRestHours || 24) * 36e5;
     }
     function busy() {                                                 /* never interrupt checkout or typing */
       if (!modal.hidden) return true;
@@ -308,7 +309,6 @@
     }
     function show(manual) {
       if (!manual && (blocked() || busy())) return false;
-      if (!manual) set(SS, "1", true);
       lastFocus = document.activeElement;
       box.hidden = false; document.body.style.overflow = "hidden";
       setTimeout(function () { var f = $("#leadGo"); if (f) f.focus(); }, 60);
