@@ -13,10 +13,10 @@
     basic: { name: "Basic Ticket", sub: "Just the masterclass.",
       items: ["2 days live with Gloria", "Recordings of both days"] },
     golden: { name: "Golden Ticket", sub: "The masterclass and the academy.", ribbon: "Best value",
-      items: ["2 days live with Gloria", "Recordings of both days", "90 days of access to the LinkedIn Visibility Course", "10 modules and 50+ videos"],
+      course: true, items: ["2 days live with Gloria", "Recordings of both days", "90 days of access to the LinkedIn Visibility Course", "10 modules and 50+ videos, starting the day you pay"],
       why: { GHS: "The course alone is GHS 980 on the academy website. Here you get the live masterclass too.", other: "The course alone is $99 on the academy website. Here you get the live masterclass too." } },
     diamond: { name: "Diamond Ticket", sub: "Everything, with private coaching.", ribbon: "Only 10 spots",
-      items: ["A private one hour coaching session with Gloria Norvor"], more: "Everything in Golden, plus:" }
+      items: ["A private one hour coaching session with Gloria Norvor"], more: "Everything in Golden, plus:", course: true }
   };
   var KEYS = C.showDiamond ? ["basic", "golden", "diamond"] : ["basic", "golden"];
 
@@ -201,7 +201,24 @@
     } catch (x) {}
   }
 
-  function success(ref) {
+  /* Golden buyers: ask the academy (courses.glorianorvor.com) to unlock the course. It checks the payment with Paystack itself.
+     A failed call is saved and tried again. Paystack also tells the academy directly, so nobody is missed. */
+  function getEnrol() { try { return JSON.parse(localStorage.getItem("mc_pending_course") || "[]"); } catch (x) { return []; } }
+  function setEnrol(l) { try { localStorage.setItem("mc_pending_course", JSON.stringify(l)); } catch (x) {} }
+  function enrol(ref, tries) {
+    if (!C.courseUnlockUrl) return;
+    tries = tries || 0;
+    setEnrol(getEnrol().filter(function (x) { return x !== ref; }).concat(ref));
+    fetch(C.courseUnlockUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference: ref }), keepalive: true })
+      .then(function (r) { if (!r.ok) throw new Error("course"); setEnrol(getEnrol().filter(function (x) { return x !== ref; })); })
+      .catch(function () { if (tries < 3) setTimeout(function () { enrol(ref, tries + 1); }, [3000, 10000, 30000][tries]); });
+  }
+  getEnrol().forEach(function (x) { enrol(x); });
+
+  function success(ref, email) {
+    var course = !!T[sel.key].course;
+    $("#doneCourse").hidden = !course; $("#doneStart").hidden = !course;
+    $("#doneStart").href = C.courseStartUrl + "?ref=" + encodeURIComponent(ref) + "&e=" + encodeURIComponent(email || "");
     $("#mForm").hidden = true; $("#mDone").hidden = false;
     $("#doneWa").href = C.whatsappGroupLink; $("#doneMeet").href = C.meetLink || "#"; $("#doneMeet").hidden = !C.meetLink; $("#doneRef").textContent = ref;
     calLinks(ref);
@@ -227,7 +244,9 @@
       var h = PaystackPop.setup({
         key: C.paystackPublicKey, email: email, amount: Math.round(amt * 100), currency: sel.chargeCur, ref: ref,
         firstname: parts[0], lastname: parts.slice(1).join(" "), phone: phone,
-        metadata: { custom_fields: [
+        metadata: { ticket: sel.key, full_name: name, phone: phone, source: location.hostname,
+          course_slug: T[sel.key].course ? C.courseSlug : undefined,   /* the academy unlocks the course only when it sees this */
+          custom_fields: [
           { display_name: "Ticket", variable_name: "ticket", value: T[sel.key].name },
           { display_name: "Price phase", variable_name: "phase", value: sel.phase },
           { display_name: "WhatsApp", variable_name: "whatsapp", value: phone },
@@ -238,7 +257,8 @@
           notify("New masterclass payment: " + T[sel.key].name, { Name: name, Email: email, WhatsApp: phone, Ticket: T[sel.key].name, "Price phase": sel.phase, Amount: fmt(amt, sel.chargeCur), Reference: r.reference || ref });
           addBuyerToKit(name, email, phone);
           if (window.track) track("purchase_complete", { ticket: T[sel.key].name });
-        success(r.reference || ref); render();
+          if (T[sel.key].course) enrol(r.reference || ref);
+          success(r.reference || ref, email); render();
         },
         onClose: function () { /* closed without paying */ }
       });
@@ -276,6 +296,7 @@
     function blocked() {
       if (C.leadPopup === false) return true;
       if (/[?&]lead=1/.test(location.search)) return !!get(SS, true);   /* preview link: ignore saved snooze */
+      if (/[?&]buy=/.test(location.search)) return true;   /* came from the quiz to pay */
       if (get(LS.sub)) return true;                                   /* already signed up in this launch */
       if (get(SS, true)) return true;                                 /* once per visit */
       return false;
@@ -289,9 +310,8 @@
       if (!manual && (blocked() || busy())) return false;
       if (!manual) set(SS, "1", true);
       lastFocus = document.activeElement;
-      $("#leadForm").hidden = false; $("#leadDone").hidden = true;
       box.hidden = false; document.body.style.overflow = "hidden";
-      setTimeout(function () { var f = $("#leadSub input[name=first_name]"); if (f) f.focus(); }, 60);
+      setTimeout(function () { var f = $("#leadGo"); if (f) f.focus(); }, 60);
       return true;
     }
     function hide(snooze) {
@@ -327,8 +347,7 @@
 
     /* open and close */
     document.addEventListener("click", function (e) {
-      if (e.target.closest("[data-lead]")) { e.preventDefault(); show(true); return; }
-      if (e.target.closest("[data-lead-close]")) { hide(!$("#leadDone").hidden ? false : true); }
+            if (e.target.closest("[data-lead-close]")) { hide(true); }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) hide(true); });
     box.addEventListener("keydown", function (e) {            /* keep focus inside the popup */
@@ -340,38 +359,6 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
 
-    /* submit to Kit */
-    $("#leadSub").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var f = e.target, em = f.email_address.value.trim(), ph = f.phone.value.trim(), err = $("#leadErr"), btn = $("#leadBtn");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = "Please enter a valid email address."; return; }
-      if (ph.replace(/\D/g, "").length < 9) { err.textContent = "Please enter your WhatsApp number with country code."; return; }
-      err.textContent = ""; btn.disabled = true; btn.textContent = "Sending...";
-      var nm = f.first_name.value.trim(), finished = false;
-      function mk(withPhone) {
-        var fd = new FormData(); fd.append("email_address", em); if (nm) fd.append("first_name", nm);
-        if (withPhone) fd.append("fields[phone_number]", ph);
-        return fd;
-      }
-      function done() {
-        if (finished) return; finished = true;
-        notify("New free toolkit signup", { Name: nm || "(not given)", Email: em, WhatsApp: ph, Source: "Masterclass site popup" });
-        if (window.track) track("toolkit_signup"); set(LS.sub, "1"); $("#leadForm").hidden = true; $("#leadDone").hidden = false;
-      }
-      function fail() { if (finished) return; btn.disabled = false; btn.textContent = "Send me the toolkit"; err.textContent = "Something went wrong. Please try again."; }
-      var url = "https://app.kit.com/forms/" + C.kitFormId + "/subscriptions";
-      var ctl = window.AbortController ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
-      fetch(url, { method: "POST", body: mk(true), headers: { Accept: "application/json" }, signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (d) { clearTimeout(timer); if (d && d.status && d.status !== "success") throw new Error("kit"); done(); })
-        .catch(function () {
-          clearTimeout(timer);
-          /* Retry without the phone field so the email still reaches Kit. The phone is in your alert email either way. */
-          fetch(url, { method: "POST", body: mk(false), mode: "no-cors" }).then(done).catch(fail);
-          setTimeout(done, 1500);
-        });
-    });
   })();
 
   /* ---------- links, reveal ---------- */
@@ -387,4 +374,12 @@
 
   render();
   setInterval(tick, 1000);
+
+  /* From the quiz: /?buy=golden opens the checkout with their details filled in */
+  (function () {
+    var k = (/[?&]buy=(basic|golden|diamond)/.exec(location.search) || [])[1];
+    if (!k || KEYS.indexOf(k) < 0) return;
+    openBuy(k);
+    try { var d = JSON.parse(sessionStorage.getItem("mc_quiz") || "{}"), f = $("#buy"); if (d.name) f.name.value = d.name; if (d.email) f.email.value = d.email; if (d.phone) f.phone.value = d.phone; } catch (x) {}
+  })();
 })();

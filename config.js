@@ -27,11 +27,17 @@ window.MC = {
   /* 4b. FREE TOOLKIT POPUP (Kit form). Turn off with leadPopup: false. */
   /* Change leadCampaign for every new launch or new free gift, and the popup shows to everyone again,
      including people who closed it or signed up before. */
-  leadCampaign: "jan2027",
+  leadCampaign: "jan2027quiz",
   leadPopup: true, leadDelaySeconds: 3, notifyEmail: "",
   kitFormId: "10255533", kitBuyersFormId: "10256354",
   /* Relay that adds each buyer to Kit and tags them "Masterclass buyer" (Cloudflare Worker) */
   buyerRelayUrl: "https://patient-mud-398a.glorianorvor4.workers.dev",
+
+  /* 4b2. ACADEMY COURSE. Golden buyers are added to courses.glorianorvor.com by themselves.
+         The academy needs a payment of at least the course price (GHS 980), so never sell Golden for less. */
+  courseSlug: "linkedin-visibility-course",
+  courseUnlockUrl: "https://hvuksdrxruvstvbgtyxe.supabase.co/functions/v1/checkout-complete",
+  courseStartUrl: "https://courses.glorianorvor.com/start",
 
   /* 4c. DISCOUNT CODES. Only a hash is stored here. Ask Claude to make new codes. */
   discounts: [],

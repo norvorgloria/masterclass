@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
-<!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RQ1Z466S05"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RQ1Z466S05');window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button');if(!t)return;var l=(t.textContent||'').trim().slice(0,40);if(t.hasAttribute('data-lead'))track('click_get_toolkit',{label:l});else if(t.hasAttribute('data-buy'))track('click_buy_ticket',{label:l,ticket:t.getAttribute('data-buy')});else if(t.getAttribute('href')==='#tickets')track('click_get_ticket',{label:l});},true);</script><!-- End Google Analytics -->
+<link rel="stylesheet" href="style.css?v=17">
+<!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RQ1Z466S05"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RQ1Z466S05');window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button');if(!t)return;var l=(t.textContent||'').trim().slice(0,40);if(t.hasAttribute('data-lead'))track('click_start_quiz',{label:l});else if(t.hasAttribute('data-buy'))track('click_buy_ticket',{label:l,ticket:t.getAttribute('data-buy')});else if(t.getAttribute('href')==='#tickets')track('click_get_ticket',{label:l});},true);</script><!-- End Google Analytics -->
 </head>
 <body>
 
@@ -32,7 +32,7 @@
     <a href="#tickets">Tickets</a>
     <a href="#gloria">Gloria</a>
     <a href="#faq">FAQ</a>
-    <button type="button" class="gift" data-lead>Free toolkit</button>
+    <a class="gift" href="/score/" data-lead>Free quiz</a>
   </nav>
   <a class="btn btn-yellow btn-sm" href="#tickets">Get my ticket</a>
 </header>
@@ -245,12 +245,14 @@
       <p>Payment received. A receipt is on its way to your email. Here is what to do next:</p>
       <ol class="steps">
         <li><b>Join the WhatsApp group.</b> Reminders and all updates are shared there.</li>
+        <li id="doneCourse" hidden><b>Set up your course.</b> Answer a few questions now, then use the login link we email you.</li>
         <li><b>Save the dates.</b> Jan 30 and 31, from 5 to 6 PM GMT. Use the same Google Meet link both days.</li>
         <li><b>Come ready to build.</b> Bring your laptop and your ideas.</li>
       </ol>
       <div class="done-btns">
-        <a class="btn btn-yellow" id="doneMeet" href="#" target="_blank" rel="noopener">Your Google Meet link</a>
         <a class="btn btn-blue" id="doneWa" href="#" target="_blank" rel="noopener">Join the WhatsApp group</a>
+        <a class="btn btn-blue" id="doneStart" href="#" target="_blank" rel="noopener" hidden>Set up my course</a>
+        <a class="btn btn-yellow" id="doneMeet" href="#" target="_blank" rel="noopener">Your Google Meet link</a>
         <a class="btn btn-ghost-dark" id="doneCal" href="#" target="_blank" rel="noopener">Add to Google Calendar</a>
         <a class="btn btn-ghost-dark" id="doneIcs" href="#">Download calendar file</a>
       </div>
@@ -267,37 +269,17 @@
     <button class="x" type="button" data-lead-close aria-label="Close">&times;</button>
     <div class="lead-pic"><img src="pop27.jpg" alt="" loading="lazy"></div>
     <div class="lead-body">
-      <div id="leadForm">
-        <p class="kicker">Free gift from Gloria</p>
-        <h3 id="leadTitle">Get your free LinkedIn Visibility Toolkit</h3>
-        <p>Start getting seen before the masterclass begins. You get:</p>
-        <ul class="lead-list">
-          <li>100 LinkedIn AI Prompts</li>
-          <li>LinkedIn Profile Optimisation Checklist</li>
-          <li>30 Day LinkedIn Content Calendar</li>
-        </ul>
-        <form id="leadSub" novalidate>
-          <input name="first_name" autocomplete="given-name" placeholder="First name">
-          <input name="email_address" type="email" autocomplete="email" required placeholder="Your best email">
-          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Your WhatsApp number (with country code)">
-          <p class="err" id="leadErr" role="alert"></p>
-          <button class="btn btn-blue btn-block" type="submit" id="leadBtn">Send me the toolkit</button>
-        </form>
-        <button class="lead-skip" type="button" data-lead-close>No thanks</button>
-        <p class="fine">No spam. Unsubscribe at any time.</p>
-      </div>
-      <div id="leadDone" class="lead-ok" hidden>
-        <div class="ok">&#10003;</div>
-        <h3>Check your inbox</h3>
-        <p>Your toolkit is on its way. If you do not see it in a few minutes, look in your spam or promotions folder.</p>
-        <a class="btn btn-yellow" href="#tickets" data-lead-close>See the masterclass</a>
-      </div>
+      <p class="kicker">Free 60 second quiz</p>
+      <h3 id="leadTitle">Why are clients not finding you?</h3>
+      <p class="big">Answer 7 quick questions. Get your score and your path to your first client.</p>
+      <a class="btn btn-blue btn-block" id="leadGo" href="/score/">Start the quiz</a>
+      <button class="lead-skip" type="button" data-lead-close>No thanks</button>
     </div>
   </div>
 </div>
 
-<script src="config.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="app.js?v=17"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "835d1d20a07b4172bfa5d701f15bb866"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

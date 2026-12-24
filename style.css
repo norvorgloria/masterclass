@@ -382,3 +382,10 @@ body{font-size:18px}
 .quotes b{font-size:20px}
 summary{font-size:21px}
 .tk ul,.day ul{align-content:start}
+.lead-body{align-self:center}
+.lead-body .big{font-size:20px;color:var(--ink);line-height:1.4;margin:0 0 20px!important}
+.lead-body h3{font-size:clamp(28px,3.6vw,40px)!important}
+.nav nav a.gift{color:var(--blue);text-decoration:none}
+@media(min-width:701px){.lead-pic{min-height:430px}}
+@media(max-height:540px){.lead-pic{min-height:0}}
+[hidden]{display:none!important}
