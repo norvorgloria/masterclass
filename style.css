@@ -221,3 +221,31 @@ form input:focus{outline:3px solid rgba(36,72,216,.25);border-color:var(--blue)}
 @media(max-width:700px){.lead-card{grid-template-columns:1fr}.lead-pic{display:none}.lead-body{padding:30px 22px 24px}}
 @media(prefers-reduced-motion:reduce){.lead-bg,.lead-card{animation:none}}
 .nav nav .gift{color:var(--blue);font-weight:700;background:none;border:0;font:700 15px var(--body);cursor:pointer;padding:0}
+/* popup always fits the screen */
+.lead-card{max-height:calc(100dvh - 24px);scrollbar-width:none}
+.lead-card::-webkit-scrollbar{display:none}
+.lead-pic{min-height:0;position:relative}
+.lead-pic img{position:absolute;inset:0}
+@media(max-height:760px){
+.leadbox{padding:10px}
+.lead-body{padding:20px 26px 16px}
+.lead-body h3{font-size:24px;margin:2px 0 6px;padding-right:34px}
+.lead-body p{margin:0 0 6px}
+.lead-list{gap:4px;margin:0 0 10px;font-size:15px}
+.lead-body form input{margin-bottom:7px;padding-top:10px;padding-bottom:10px}
+.lead-body .btn{padding-top:12px;padding-bottom:12px}
+.lead-body .err{margin:0;min-height:0}
+.lead-body .err:empty{display:none}
+.lead-skip{margin-top:8px}
+.lead-body .fine{text-align:center;margin:4px 0 0}
+}
+@media(max-height:540px){
+.lead-body{padding:14px 22px 12px}
+.lead-body h3{font-size:20px}
+#leadForm>.kicker,#leadForm>p:not(.fine):not(.kicker){display:none}
+.lead-list{font-size:14px;gap:2px;margin-bottom:8px}
+.lead-body form{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.lead-body form input{margin:0;min-width:0}
+.lead-body form input[type=tel],.lead-body form .err,.lead-body form .btn{grid-column:1/-1}
+.lead-ok{padding:6px}
+}
